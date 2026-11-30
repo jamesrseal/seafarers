@@ -11,10 +11,19 @@ const SPEEDS = [
   { label: '1×', ms: 167, title: 'Normal: a year every 2 seconds' },
   { label: '2×', ms: 83, title: 'Fast: a year every second' },
 ];
-const MODES = [
-  { value: 'all', label: 'All so far', title: 'Every case abandoned by the month shown' },
-  { value: 'window', label: 'Last 12 months', title: 'Only the cases abandoned in the 12 months up to the month shown' },
+// Which date places a case. `verb` fills in the wording that follows it.
+const DATES = [
+  { value: 'abandoned', label: 'Abandoned', verb: 'abandoned', title: 'Place each case by the month the ship was abandoned' },
+  { value: 'reported', label: 'Reported', verb: 'reported', title: 'Place each case by the month it was notified to the ILO' },
 ];
+const modes = verb => [
+  { value: 'all', label: 'All so far', title: `Every case ${verb} by the month shown` },
+  { value: 'window', label: 'Last 12 months', title: `Only the cases ${verb} in the 12 months up to the month shown` },
+];
+const NOTES = {
+  abandoned: 'Ships plotted by the month each was abandoned.',
+  reported: 'Ships plotted by the month each was reported to the ILO.',
+};
 
 const PAST = '#2a78d6';   // the dashboard's new-cases blue
 const FUTURE = '#e5e7eb'; // gray-200
@@ -80,7 +89,7 @@ function Segmented({ label, options, value, onChange }) {
   );
 }
 
-// Cases abandoned per month, blue up to the month shown. Dragging across it
+// Cases per month, blue up to the month shown. Dragging across it
 // moves the month, like the slider under it. Inset by half the slider's thumb
 // on each side, so the cursor sits over the thumb.
 const INSET = 8;
@@ -156,10 +165,12 @@ function Histogram({ timeline, month, mode, onScrub }) {
 }
 
 export default function Timeline({ ships, onSelect, portFilter, countryFilter }) {
-  const timeline = useMemo(() => buildTimeline(ships, new Date()), [ships]);
+  const [by, setBy] = useState('abandoned');
+  const timeline = useMemo(() => buildTimeline(ships, new Date(), by), [ships, by]);
   const { first, last } = timeline;
   const [chosen, setChosen] = useState(() => monthOfDate(new Date()));
   const [mode, setMode] = useState('all');
+  const { verb, label: dateLabel } = DATES.find(d => d.value === by);
   const [speed, setSpeed] = useState('1×');
   const [playing, setPlaying] = useState(false);
   const [open, setOpen] = useState(drawerOpen);
@@ -187,9 +198,9 @@ export default function Timeline({ ships, onSelect, portFilter, countryFilter })
   const monthById = useMemo(() => new globalThis.Map(timeline.items.map(i => [i.ship.abandonment_id, i.month])), [timeline]);
   const markerStyle = useCallback(ship => ageStyle(month - monthById.get(ship.abandonment_id)), [month, monthById]);
   const legendSection = useMemo(() => ({
-    title: 'Abandoned',
+    title: dateLabel,
     items: AGE_STYLES.slice(0, mode === 'window' ? 2 : 3).map(s => ({ ...s, strokeColor: s.color })),
-  }), [mode]);
+  }), [mode, dateLabel]);
 
   const label = monthLabel(month);
   const scope = mode === 'window' ? `in the 12 months to ${label}` : `by ${label}`;
@@ -286,8 +297,9 @@ export default function Timeline({ ships, onSelect, portFilter, countryFilter })
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Segmented label="Cases shown" options={MODES} value={mode} onChange={setMode} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Segmented label="Place cases by" options={DATES} value={by} onChange={setBy} />
+                  <Segmented label="Cases shown" options={modes(verb)} value={mode} onChange={setMode} />
                   <Segmented label="Speed" options={SPEEDS.map(s => ({ ...s, value: s.label }))} value={speed} onChange={setSpeed} />
                   {drawerButton}
                 </div>
@@ -299,7 +311,7 @@ export default function Timeline({ ships, onSelect, portFilter, countryFilter })
               </div>
 
               <p className="text-xs text-gray-400 mt-1 text-center">
-                Ships plotted by the month each was abandoned. Colours show each case’s status as of the last updated date.
+                {NOTES[by]} Colours show each case’s status as of the last updated date.
               </p>
             </>
           ) : (

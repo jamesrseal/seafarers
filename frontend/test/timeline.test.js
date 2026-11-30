@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  abandonmentMonth, buildTimeline, visibleAt, ageStyle, summaryAt, monthIndex, monthLabel, AGE_STYLES,
+  abandonmentMonth, caseMonth, buildTimeline, visibleAt, ageStyle, summaryAt, monthIndex, monthLabel, AGE_STYLES,
 } from '../src/utils/timeline.js';
 
 const at = { port_latitude: 1, port_longitude: 2 };
@@ -14,6 +14,22 @@ test('the abandonment month comes from a day, a month or a year alone', () => {
   assert.equal(abandonmentMonth(ship('4', '')), null);
   assert.equal(abandonmentMonth(ship('5', null)), null);
   assert.equal(monthLabel(monthIndex(2023, 5)), 'June 2023');
+});
+
+test('a case can be placed by the month it was reported instead', () => {
+  const s = ship('1', '2 July 2014', { notification_date: '9 October 2014' });
+  assert.equal(caseMonth(s), monthIndex(2014, 6), 'abandonment by default');
+  assert.equal(caseMonth(s, 'reported'), monthIndex(2014, 9));
+  assert.equal(caseMonth(ship('2', '2014'), 'reported'), null, 'no notification date');
+
+  const byReport = buildTimeline([
+    ship('a', '1 March 2025', { notification_date: '1 June 2025' }),
+    ship('b', '1 May 2025', { notification_date: '20 May 2025' }),
+    ship('c', '1 April 2025'),
+  ], new Date(Date.UTC(2025, 6, 1)), 'reported');
+  assert.equal(byReport.first, monthIndex(2025, 4));
+  assert.deepEqual(byReport.items.map(i => i.ship.abandonment_id), ['b', 'a'], 'sorted by report');
+  assert.equal(byReport.undated, 1);
 });
 
 const now = new Date(Date.UTC(2026, 10, 24));
