@@ -87,6 +87,8 @@ export default function About() {
           <p>
             Click a dot to read the case: the ship, its flag and IMO number, how many seafarers were
             aboard, what was reported, and any updates since, with a link to the case on the ILO's own site.
+            Its history charts how long the crew waited for their wages and to go home, as the ILO dated
+            each change, above every dated update a day at a time.
             The Table view lists the same cases, and the Dashboard charts them. New
             cases per month come from the date each case was notified to the ILO.
             The Timeline plays the cases back month by month, by the date each ship was abandoned or, at

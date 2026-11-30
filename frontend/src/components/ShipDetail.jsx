@@ -4,11 +4,7 @@ import { shipShareUrl } from '../utils/urlState';
 import { formatIloDate } from '../utils/formatDate';
 import FlagIcon from './FlagIcon';
 import NewBadge from './NewBadge';
-
-const MONTHS = {
-  january:0, february:1, march:2, april:3, may:4, june:5,
-  july:6, august:7, september:8, october:9, november:10, december:11,
-};
+import CaseHistory from './CaseHistory';
 
 // Splits circumstances into typed lines:
 // - first plain-text line becomes a 'summary'
@@ -24,22 +20,6 @@ function parseCircumstances(text) {
     if (!foundSummary) { foundSummary = true; return { type: 'summary', text: line }; }
     return { type: 'text', text: line };
   });
-}
-
-function parseComments(comments) {
-  if (!comments) return [];
-  const re = /\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\s*:/gi;
-  const matches = [...comments.matchAll(re)];
-  if (matches.length === 0) return [{ dateLabel: null, ts: 0, text: comments.trim() }];
-
-  return matches
-    .map((m, i) => {
-      const start = m.index + m[0].length;
-      const end   = matches[i + 1]?.index ?? comments.length;
-      const ts    = new Date(parseInt(m[3], 10), MONTHS[m[2].toLowerCase()], parseInt(m[1], 10)).getTime();
-      return { dateLabel: `${m[1]} ${m[2]} ${m[3]}`, ts, text: comments.slice(start, end).trim() };
-    })
-    .sort((a, b) => b.ts - a.ts);
 }
 
 function ShareButton({ ship }) {
@@ -75,7 +55,6 @@ function ShareButton({ ship }) {
 export default function ShipDetail({ ship, onClose }) {
   if (!ship) return null;
   const { badge, definition } = statusColor(ship.ship_status);
-  const commentEntries = parseComments(ship.comments);
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/40" onClick={onClose}>
@@ -146,21 +125,10 @@ export default function ShipDetail({ ship, onClose }) {
               </dd>
             </div>
           )}
-          {commentEntries.length > 0 && (
-            <div className="col-span-2">
-              <dt className="text-gray-500 text-xs uppercase tracking-wide mb-2">Updates</dt>
-              <div className="space-y-3">
-                {commentEntries.map((entry, i) => (
-                  <div key={i} className="border-l-2 border-gray-200 pl-3">
-                    {entry.dateLabel && (
-                      <p className="text-xs font-semibold text-gray-400 mb-0.5">{entry.dateLabel}</p>
-                    )}
-                    <p className="text-sm text-gray-800 leading-snug">{entry.text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <div className="col-span-2">
+            <dt className="text-gray-500 text-xs uppercase tracking-wide mb-2">History</dt>
+            <dd><CaseHistory ship={ship} /></dd>
+          </div>
         </dl>
       </div>
     </div>
