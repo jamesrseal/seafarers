@@ -91,24 +91,19 @@ const SECONDARY = [
 
 // Port names are names: a translated page keeps them as the ILO wrote them.
 //
-// The browser's Translate translates a <select>'s options once, when it first
-// sees the select, and ignores later changes to them: on the live site,
-// translated, the dropdowns read "All (0)" from before the counts loaded. So
-// the select is keyed on its options and redrawn, and translated afresh,
-// whenever they change. Its own options don't change when it's used (each
-// facet is counted with the other filters only), so the dropdown in hand
-// keeps its focus.
+// Options are drawn with Live, so their counts stay right on a page the
+// browser has translated. Google translates options only on its first pass
+// over the page, though: one whose count changes afterwards reads in English.
+// The live site, translated, read "All (0)" for good before Live; redrawing
+// the whole <select> instead was tried, and is left in English just the same.
 function FacetSelect({ label, facet, value, onChange, full, noTranslate }) {
-  const options = [
-    { value: '', text: withCount('All', facet.total) },
-    ...facetOptions(facet, value).map(o => ({ value: o.value, text: withCount(o.value, o.count) })),
-  ];
   return (
     <div className="flex flex-col gap-1">
       <label className="text-xs font-medium text-gray-400 uppercase tracking-wide">{label}</label>
-      <select key={options.map(o => o.text).join('|')} value={value} onChange={onChange} className={selectClass(!!value, full)}>
-        {options.map(o => (
-          <option key={o.value} value={o.value} translate={noTranslate && o.value ? 'no' : undefined}>{o.text}</option>
+      <select value={value} onChange={onChange} className={selectClass(!!value, full)}>
+        <Live as="option" value="" text={withCount('All', facet.total)} />
+        {facetOptions(facet, value).map(o => (
+          <Live as="option" key={o.value} value={o.value} translate={noTranslate ? 'no' : undefined} text={withCount(o.value, o.count)} />
         ))}
       </select>
     </div>
