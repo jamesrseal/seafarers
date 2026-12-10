@@ -144,7 +144,9 @@ export default function Header() {
               </span>
             </span>
           )}
-          Updated: <Live className="text-gray-300" text={fmtDateTime(updated)} />
+          {/* Label and date as one string: translated as one piece, a separate
+              label went missing when the date changed. */}
+          <Live className="text-gray-300" text={`Updated: ${fmtDateTime(updated)}`} />
         </div>
       </div>
     </header>
