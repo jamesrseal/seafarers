@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Live from './Live';
 
 // The later of the data refresh and the last app-code change: one "Updated" time
 // for the whole site. Both are full timestamps (the scrape time, and the commit
@@ -137,13 +138,13 @@ export default function Header() {
                 role="tooltip"
                 className="invisible group-hover:visible group-focus-within:visible absolute right-0 top-full mt-1 w-60 z-[1100] rounded bg-gray-800 px-2.5 py-1.5 text-left text-gray-200 shadow-lg"
               >
-                {/* One string, so a page the browser has translated still shows the date once it loads. */}
-                {'The ILO blocks automated access to its database, so the cases are checked by hand for now.'
-                  + (dataUpdated ? ` Last checked against the ILO: ${fmtDateTime(new Date(dataUpdated))}.` : '')}
+                {/* Live, so a page the browser has translated still shows the date once it loads. */}
+                <Live text={'The ILO blocks automated access to its database, so the cases are checked by hand for now.'
+                  + (dataUpdated ? ` Last checked against the ILO: ${fmtDateTime(new Date(dataUpdated))}.` : '')} />
               </span>
             </span>
           )}
-          Updated: <span className="text-gray-300">{fmtDateTime(updated)}</span>
+          Updated: <Live className="text-gray-300" text={fmtDateTime(updated)} />
         </div>
       </div>
     </header>

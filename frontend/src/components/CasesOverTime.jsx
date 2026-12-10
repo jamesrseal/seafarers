@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { formatIloDate } from '../utils/formatDate';
 import { useWidth } from '../hooks/useWidth';
 import { STATUS_COLORS } from '../utils/statusColors';
+import Live from './Live';
 
 // Chart colours, checked with the dataviz palette validator against the white
 // card, in stack order: the four status hues clear the lightness, chroma,
@@ -122,7 +123,7 @@ function ChartCard({ title, summary, view, onView, children }) {
       <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
         <div>
           <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{title}</h2>
-          {summary && <p className="text-xs text-gray-600 mt-1">{summary}</p>}
+          {summary && <Live as="p" className="text-xs text-gray-600 mt-1" text={summary} />}
         </div>
         <div className="flex text-xs border border-gray-300 rounded overflow-hidden shrink-0" role="group" aria-label={`${title} view`}>
           {['chart', 'table'].map(v => (
@@ -255,10 +256,8 @@ function NewCasesChart({ months, width }) {
       </svg>
       {hovered && (
         <Tooltip x={x(active)} containerWidth={width}>
-          <div className="text-sm font-semibold text-gray-900">{plural(hovered.count, 'new case')}</div>
-          <div className="text-gray-500">
-            {`${fmtMonth(hovered.year, hovered.month)}${active === current ? ' (so far)' : ''}`}
-          </div>
+          <Live as="div" className="text-sm font-semibold text-gray-900" text={plural(hovered.count, 'new case')} />
+          <Live as="div" className="text-gray-500" text={`${fmtMonth(hovered.year, hovered.month)}${active === current ? ' (so far)' : ''}`} />
         </Tooltip>
       )}
     </div>
@@ -305,22 +304,20 @@ function WeekDetail({ week }) {
   const note = sinceNote(week);
   return (
     <>
-      <div className="text-sm font-semibold text-gray-900">
-        {!week.runs ? 'No refresh ran' : week.total ? plural(week.total, 'status change') : 'No status changes'}
-      </div>
-      <div className="text-gray-500">{`Week of ${fmtDay(week.start)}`}</div>
+      <Live as="div" className="text-sm font-semibold text-gray-900" text={!week.runs ? 'No refresh ran' : week.total ? plural(week.total, 'status change') : 'No status changes'} />
+      <Live as="div" className="text-gray-500" text={`Week of ${fmtDay(week.start)}`} />
       {present.length > 0 && (
         <div className="mt-1.5 space-y-0.5">
           {present.map(t => (
             <div key={t.status || 'unresolved'} className="flex items-center gap-2">
               <span className="inline-block w-3 h-0.5 shrink-0" style={{ backgroundColor: t.color }} />
-              <span className="font-semibold text-gray-900 tabular-nums">{week.counts[t.status]}</span>
+              <Live className="font-semibold text-gray-900 tabular-nums" text={String(week.counts[t.status])} />
               <span className="text-gray-600">{`to ${statusName(t.status)}`}</span>
             </div>
           ))}
         </div>
       )}
-      {note && <div className="text-gray-500 mt-1.5">{`${note}, when a refresh last saw those cases.`}</div>}
+      {note && <Live as="div" className="text-gray-500 mt-1.5" text={`${note}, when a refresh last saw those cases.`} />}
     </>
   );
 }
@@ -549,13 +546,15 @@ export default function CasesOverTime({ ships }) {
         <div ref={newRef}>
           {newView === 'chart' ? <NewCasesChart months={months} width={newWidth} /> : <NewCasesTable months={months} />}
         </div>
-        {/* One string: a sentence that comes and goes beside fixed text would
-            stop updating on a page the browser has translated. */}
-        <p className="text-xs text-gray-400 mt-2">
-          {'By the date each case was notified to the ILO.'
+        {/* One string, drawn with Live: a sentence that comes and goes beside
+            fixed text would stop updating on a page the browser has translated. */}
+        <Live
+          as="p"
+          className="text-xs text-gray-400 mt-2"
+          text={'By the date each case was notified to the ILO.'
             + (currentMonth && newView === 'chart' ? ` The hollow dot is ${fmtMonth(currentMonth.year, currentMonth.month)} so far.` : '')
             + (undated > 0 ? ` ${plural(undated, 'case')} with no notification month ${undated === 1 ? 'isn’t' : 'aren’t'} shown.` : '')}
-        </p>
+        />
       </ChartCard>
 
       <ChartCard

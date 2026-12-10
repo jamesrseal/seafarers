@@ -4,6 +4,7 @@ import { shipShareUrl } from '../utils/urlState';
 import { formatIloDate } from '../utils/formatDate';
 import FlagIcon from './FlagIcon';
 import NewBadge from './NewBadge';
+import Live from './Live';
 
 const MONTHS = {
   january:0, february:1, march:2, april:3, may:4, june:5,
@@ -67,7 +68,7 @@ function ShareButton({ ship }) {
       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M8.7 10.7a3 3 0 100 2.6m0-2.6l6.6-3.9m-6.6 6.5l6.6 3.9m0 0a3 3 0 105.2 1.8 3 3 0 00-5.2-1.8zm0-10.4a3 3 0 105.2-1.8 3 3 0 00-5.2 1.8z" />
       </svg>
-      <span>{copied ? 'Link copied!' : 'Share'}</span>
+      <Live text={copied ? 'Link copied!' : 'Share'} />
     </button>
   );
 }

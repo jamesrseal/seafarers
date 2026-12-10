@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { downloadShipsCsv } from '../utils/exportCsv';
+import Live from './Live';
 
 // Reopens the welcome message, which explains the map and how to read it.
 function HelpButton({ onClick, className }) {
@@ -54,8 +55,8 @@ function facetOptions(facet, selected) {
 
 const withCount = (label, count) => `${label} (${count.toLocaleString()})`;
 
-// One string, not a number beside a word: a browser translating the page swaps
-// text nodes out from under React, and a split one would keep the old count.
+// One string, not a number beside a word, drawn with Live: a browser
+// translating the page would otherwise keep showing an old count.
 const casesText = total => `${total.toLocaleString()} ${total === 1 ? 'case' : 'cases'}`;
 
 function selectClass(active, full = false) {
@@ -94,9 +95,9 @@ function FacetSelect({ label, facet, value, onChange, full, noTranslate }) {
     <div className="flex flex-col gap-1">
       <label className="text-xs font-medium text-gray-400 uppercase tracking-wide">{label}</label>
       <select value={value} onChange={onChange} className={selectClass(!!value, full)}>
-        <option value="">{withCount('All', facet.total)}</option>
+        <Live as="option" value="" text={withCount('All', facet.total)} />
         {facetOptions(facet, value).map(o => (
-          <option key={o.value} value={o.value} translate={noTranslate ? 'no' : undefined}>{withCount(o.value, o.count)}</option>
+          <Live as="option" key={o.value} value={o.value} translate={noTranslate ? 'no' : undefined} text={withCount(o.value, o.count)} />
         ))}
       </select>
     </div>
@@ -133,7 +134,7 @@ function MoreToggle({ open, active, onClick, full }) {
           aria-expanded={open}
           className="w-full flex items-center gap-1.5 py-2 text-sm font-medium text-blue-600 hover:text-blue-800"
         >
-          <span>{open ? 'Fewer filters' : 'More filters'}</span>
+          <Live text={open ? 'Fewer filters' : 'More filters'} />
           {badge}
           {chevron('w-4 h-4')}
         </button>
@@ -240,7 +241,7 @@ export default function FilterBar({ filters, setFilters, ships, facets, total, o
           <div className="flex flex-wrap items-end gap-3">
             {filterInputs(false)}
             <div className="flex items-end gap-3 ml-auto shrink-0">
-              <span className="text-sm text-gray-500 pb-1.5">{casesText(total)}</span>
+              <Live className="text-sm text-gray-500 pb-1.5" text={casesText(total)} />
               <ExportButton
                 ships={ships}
                 className="px-3 py-1.5 text-sm rounded border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-default"
@@ -285,7 +286,7 @@ export default function FilterBar({ filters, setFilters, ships, facets, total, o
           )}
         </button>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-500">{casesText(total)}</span>
+          <Live className="text-sm text-gray-500" text={casesText(total)} />
           {hasFilter && (
             <button onClick={onClearAll} className="text-xs text-gray-400 hover:text-gray-600 underline">
               Reset
@@ -323,7 +324,7 @@ export default function FilterBar({ filters, setFilters, ships, facets, total, o
                 onClick={() => { setDrawerOpen(false); }}
                 className="flex-1 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
               >
-                {`Show ${total.toLocaleString()} results`}
+                <Live text={`Show ${total.toLocaleString()} results`} />
               </button>
               {hasFilter && (
                 <button

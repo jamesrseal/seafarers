@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Map from './Map';
+import Live from './Live';
 import { useWidth } from '../hooks/useWidth';
 import {
   buildTimeline, visibleAt, ageStyle, summaryAt, monthOfDate, monthLabel, AGE_STYLES, WINDOW_MONTHS,
@@ -288,14 +289,14 @@ export default function Timeline({ ships, onSelect, portFilter, countryFilter })
                     The scope is left to the mode toggle there. */}
                 <div className="min-w-0 flex-1 tabular-nums">
                   <div className="h-5 leading-5 truncate">
-                    <span className="text-sm font-semibold text-gray-900">{label}</span>
-                    {thisMonth > 0 && <span className="text-xs text-gray-900 font-medium">{` · +${thisMonth} this month`}</span>}
+                    <Live className="text-sm font-semibold text-gray-900" text={label} />
+                    {thisMonth > 0 && <Live className="text-xs text-gray-900 font-medium" text={` · +${thisMonth} this month`} />}
                   </div>
                   <div className="h-4 leading-4 truncate text-xs text-gray-600">
-                    {/* Each changing piece is one string in its own element: on a page
-                        the browser has translated, text split across nodes stops updating. */}
-                    <span>{`${plural(cases, 'case')} · ${plural(seafarers, 'seafarer')}`}</span>
-                    <span className="hidden sm:inline">{` ${scope}`}</span>
+                    {/* Each changing piece is one string, drawn with Live, so a page the
+                        browser has translated keeps up with playback. */}
+                    <Live text={`${plural(cases, 'case')} · ${plural(seafarers, 'seafarer')}`} />
+                    <Live className="hidden sm:inline" text={` ${scope}`} />
                   </div>
                 </div>
 
@@ -312,18 +313,16 @@ export default function Timeline({ ships, onSelect, portFilter, countryFilter })
                 {slider}
               </div>
 
-              <p className="text-xs text-gray-400 mt-1 text-center">
-                {`${NOTES[by]} Colours show each case’s status as of the last updated date.`}
-              </p>
+              <Live as="p" className="text-xs text-gray-400 mt-1 text-center" text={`${NOTES[by]} Colours show each case’s status as of the last updated date.`} />
             </>
           ) : (
             // Minimised: one line that still plays, pauses and scrubs.
             <div className="flex items-center gap-3">
               {playButton}
               <div className="shrink-0 text-xs tabular-nums whitespace-nowrap">
-                <span className="font-semibold text-gray-900">{label}</span>
-                <span className="hidden sm:inline text-gray-600">{` · ${plural(cases, 'case')}`}</span>
-                {thisMonth > 0 && <span className="hidden sm:inline text-gray-900 font-medium">{` · +${thisMonth}`}</span>}
+                <Live className="font-semibold text-gray-900" text={label} />
+                <Live className="hidden sm:inline text-gray-600" text={` · ${plural(cases, 'case')}`} />
+                {thisMonth > 0 && <Live className="hidden sm:inline text-gray-900 font-medium" text={` · +${thisMonth}`} />}
               </div>
               <div className="flex-1 min-w-0">{slider}</div>
               {drawerButton}

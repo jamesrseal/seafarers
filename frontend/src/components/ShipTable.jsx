@@ -11,6 +11,7 @@ import { formatIloDate } from '../utils/formatDate';
 import { nationalitiesText, latestAction } from '../utils/iloFields';
 import FlagIcon from './FlagIcon';
 import NewBadge from './NewBadge';
+import Live from './Live';
 
 const MONTHS = {
   january:1, february:2, march:3, april:4, may:5, june:6,
@@ -224,11 +225,12 @@ export default function ShipTable({ ships, onSelect, highlighted }) {
 
       {/* Pagination — always visible */}
       <div className="shrink-0 bg-white border-t border-gray-200 px-4 py-2 flex items-center justify-between text-sm text-gray-600">
-        <span className="text-gray-500">
-          {ships.length === 0
+        <Live
+          className="text-gray-500"
+          text={ships.length === 0
             ? 'No cases'
             : `${pageIndex * PAGE_SIZE + 1}–${Math.min((pageIndex + 1) * PAGE_SIZE, ships.length)} of ${ships.length}`}
-        </span>
+        />
         <div className="flex items-center gap-2">
           <button
             onClick={() => table.previousPage()}
@@ -237,9 +239,7 @@ export default function ShipTable({ ships, onSelect, highlighted }) {
           >
             ← Prev
           </button>
-          <span className="text-xs text-gray-400">
-            {`Page ${pageIndex + 1} of ${Math.max(pageCount, 1)}`}
-          </span>
+          <Live className="text-xs text-gray-400" text={`Page ${pageIndex + 1} of ${Math.max(pageCount, 1)}`} />
           <button
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
