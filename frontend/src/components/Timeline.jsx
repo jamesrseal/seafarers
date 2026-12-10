@@ -289,11 +289,13 @@ export default function Timeline({ ships, onSelect, portFilter, countryFilter })
                 <div className="min-w-0 flex-1 tabular-nums">
                   <div className="h-5 leading-5 truncate">
                     <span className="text-sm font-semibold text-gray-900">{label}</span>
-                    {thisMonth > 0 && <span className="text-xs text-gray-900 font-medium"> · +{thisMonth} this month</span>}
+                    {thisMonth > 0 && <span className="text-xs text-gray-900 font-medium">{` · +${thisMonth} this month`}</span>}
                   </div>
                   <div className="h-4 leading-4 truncate text-xs text-gray-600">
-                    {plural(cases, 'case')} · {plural(seafarers, 'seafarer')}
-                    <span className="hidden sm:inline"> {scope}</span>
+                    {/* Each changing piece is one string in its own element: on a page
+                        the browser has translated, text split across nodes stops updating. */}
+                    <span>{`${plural(cases, 'case')} · ${plural(seafarers, 'seafarer')}`}</span>
+                    <span className="hidden sm:inline">{` ${scope}`}</span>
                   </div>
                 </div>
 
@@ -311,7 +313,7 @@ export default function Timeline({ ships, onSelect, portFilter, countryFilter })
               </div>
 
               <p className="text-xs text-gray-400 mt-1 text-center">
-                {NOTES[by]} Colours show each case’s status as of the last updated date.
+                {`${NOTES[by]} Colours show each case’s status as of the last updated date.`}
               </p>
             </>
           ) : (
@@ -320,8 +322,8 @@ export default function Timeline({ ships, onSelect, portFilter, countryFilter })
               {playButton}
               <div className="shrink-0 text-xs tabular-nums whitespace-nowrap">
                 <span className="font-semibold text-gray-900">{label}</span>
-                <span className="hidden sm:inline text-gray-600"> · {plural(cases, 'case')}</span>
-                {thisMonth > 0 && <span className="hidden sm:inline text-gray-900 font-medium"> · +{thisMonth}</span>}
+                <span className="hidden sm:inline text-gray-600">{` · ${plural(cases, 'case')}`}</span>
+                {thisMonth > 0 && <span className="hidden sm:inline text-gray-900 font-medium">{` · +${thisMonth}`}</span>}
               </div>
               <div className="flex-1 min-w-0">{slider}</div>
               {drawerButton}

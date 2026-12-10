@@ -149,14 +149,15 @@ function ShipMarkers({ ships, onSelect, highlighted, markerStyle }) {
         }}
         eventHandlers={{ click: () => onSelect(ship) }}
       >
+        {/* Ship and port names stay as written on a translated page. */}
         <Tooltip>
           <div className="text-xs leading-snug">
             <div className="font-bold flex items-center gap-1.5">
-              {ship.ship_name}
+              <span translate="no">{ship.ship_name}</span>
               <NewBadge ship={ship} />
             </div>
-            <div>{ship.port_of_abandonment}</div>
-            <div>{ship.num_seafarers} seafarers · {statusLabel(ship.ship_status)}</div>
+            <div translate="no">{ship.port_of_abandonment}</div>
+            <div>{`${ship.num_seafarers ?? ''} seafarers · ${statusLabel(ship.ship_status)}`}</div>
           </div>
         </Tooltip>
       </CircleMarker>

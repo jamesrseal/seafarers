@@ -137,8 +137,9 @@ export default function Header() {
                 role="tooltip"
                 className="invisible group-hover:visible group-focus-within:visible absolute right-0 top-full mt-1 w-60 z-[1100] rounded bg-gray-800 px-2.5 py-1.5 text-left text-gray-200 shadow-lg"
               >
-                The ILO blocks automated access to its database, so the cases are checked by hand for now.
-                {dataUpdated && <> Last checked against the ILO: {fmtDateTime(new Date(dataUpdated))}.</>}
+                {/* One string, so a page the browser has translated still shows the date once it loads. */}
+                {'The ILO blocks automated access to its database, so the cases are checked by hand for now.'
+                  + (dataUpdated ? ` Last checked against the ILO: ${fmtDateTime(new Date(dataUpdated))}.` : '')}
               </span>
             </span>
           )}

@@ -139,7 +139,9 @@ export default function App() {
         </div>
       )}
 
-      <ShipDetail ship={selectedShip} onClose={() => setSelectedShip(null)} />
+      {/* Keyed by case, so each case is drawn with fresh nodes: on a page the
+          browser has translated, text React rewrites in place can stay stale. */}
+      <ShipDetail key={selectedShip?.abandonment_id} ship={selectedShip} onClose={() => setSelectedShip(null)} />
 
       {showWelcome && (
         <WelcomeModal

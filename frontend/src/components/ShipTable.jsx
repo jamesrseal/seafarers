@@ -37,6 +37,9 @@ const orDash = ({ getValue }) => getValue() || <span className="text-gray-400">‚
 // refresh has captured them. The table leaves these out until then.
 const iloColumn = column => ({ cell: orDash, ...column, meta: { ilo: true } });
 
+// noTranslate: a browser translating the page leaves these cells as the ILO
+// wrote them: ports are names (Freeport). Ship names (Star, Eagle, Maria) are
+// marked on the name alone, so the NEW badge beside one still translates.
 const COLUMNS = [
   {
     accessorKey: 'ship_name',
@@ -46,7 +49,7 @@ const COLUMNS = [
     // the accessor value, not what is rendered.
     cell: ({ getValue, row }) => (
       <span className="flex items-center gap-1.5 min-w-0">
-        <span className="truncate min-w-0">{getValue()}</span>
+        <span className="truncate min-w-0" translate="no">{getValue()}</span>
         <NewBadge ship={row.original} />
       </span>
     ),
@@ -67,7 +70,7 @@ const COLUMNS = [
       : <span className="text-gray-400 italic">Unknown</span>,
   },
   iloColumn({ accessorKey: 'vessel_type', header: 'Vessel Type' }),
-  { accessorKey: 'port_of_abandonment', header: 'Port' },
+  { accessorKey: 'port_of_abandonment', header: 'Port', noTranslate: true },
   { accessorKey: 'num_seafarers',       header: 'Seafarers' },
   iloColumn({ id: 'nationalities', accessorFn: nationalitiesText, header: 'Nationalities' }),
   {
@@ -89,7 +92,7 @@ const COLUMNS = [
   iloColumn({ accessorKey: 'payment_latest',              header: 'Payment' }),
   iloColumn({ accessorKey: 'repatriation_latest',         header: 'Repatriation' }),
   iloColumn({ id: 'latest_action', accessorFn: latestAction, header: 'Latest Action' }),
-  iloColumn({ accessorKey: 'financial_security_provider', header: 'Insurer' }),
+  iloColumn({ accessorKey: 'financial_security_provider', header: 'Insurer', noTranslate: true }),
   {
     id: 'links',
     header: 'Links',
@@ -148,6 +151,11 @@ export default function ShipTable({ ships, onSelect, highlighted }) {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    // A row's DOM belongs to one case. Keyed by position, a filter or a page
+    // turn rewrites the same rows in place, and on a page the browser has
+    // translated those rewrites miss the nodes on screen: the rows would keep
+    // showing the previous cases' text.
+    getRowId: ship => String(ship.abandonment_id),
   });
 
   const { pageIndex } = table.getState().pagination;
@@ -197,6 +205,7 @@ export default function ShipTable({ ships, onSelect, highlighted }) {
                       <td
                         key={cell.id}
                         title={title}
+                        translate={cell.column.columnDef.noTranslate ? 'no' : undefined}
                         className="px-3 py-2 border-b border-gray-100 whitespace-nowrap max-w-[200px] truncate"
                       >
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -229,7 +238,7 @@ export default function ShipTable({ ships, onSelect, highlighted }) {
             ‚Üê Prev
           </button>
           <span className="text-xs text-gray-400">
-            Page {pageIndex + 1} of {Math.max(pageCount, 1)}
+            {`Page ${pageIndex + 1} of ${Math.max(pageCount, 1)}`}
           </span>
           <button
             onClick={() => table.nextPage()}

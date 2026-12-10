@@ -257,7 +257,7 @@ function NewCasesChart({ months, width }) {
         <Tooltip x={x(active)} containerWidth={width}>
           <div className="text-sm font-semibold text-gray-900">{plural(hovered.count, 'new case')}</div>
           <div className="text-gray-500">
-            {fmtMonth(hovered.year, hovered.month)}{active === current ? ' (so far)' : ''}
+            {`${fmtMonth(hovered.year, hovered.month)}${active === current ? ' (so far)' : ''}`}
           </div>
         </Tooltip>
       )}
@@ -308,19 +308,19 @@ function WeekDetail({ week }) {
       <div className="text-sm font-semibold text-gray-900">
         {!week.runs ? 'No refresh ran' : week.total ? plural(week.total, 'status change') : 'No status changes'}
       </div>
-      <div className="text-gray-500">Week of {fmtDay(week.start)}</div>
+      <div className="text-gray-500">{`Week of ${fmtDay(week.start)}`}</div>
       {present.length > 0 && (
         <div className="mt-1.5 space-y-0.5">
           {present.map(t => (
             <div key={t.status || 'unresolved'} className="flex items-center gap-2">
               <span className="inline-block w-3 h-0.5 shrink-0" style={{ backgroundColor: t.color }} />
               <span className="font-semibold text-gray-900 tabular-nums">{week.counts[t.status]}</span>
-              <span className="text-gray-600">to {statusName(t.status)}</span>
+              <span className="text-gray-600">{`to ${statusName(t.status)}`}</span>
             </div>
           ))}
         </div>
       )}
-      {note && <div className="text-gray-500 mt-1.5">{note}, when a refresh last saw those cases.</div>}
+      {note && <div className="text-gray-500 mt-1.5">{`${note}, when a refresh last saw those cases.`}</div>}
     </>
   );
 }
@@ -460,7 +460,7 @@ function ChangesTable({ weeks }) {
           <tr className="text-gray-500">
             <th className="text-left font-medium py-1 pr-3">Week of</th>
             {CHANGE_TYPES.map(t => (
-              <th key={t.status || 'unresolved'} className="text-right font-medium py-1 px-2 whitespace-nowrap">To {statusName(t.status).toLowerCase()}</th>
+              <th key={t.status || 'unresolved'} className="text-right font-medium py-1 px-2 whitespace-nowrap">{`To ${statusName(t.status).toLowerCase()}`}</th>
             ))}
             <th className="text-right font-medium py-1 px-2">Total</th>
             <th className="text-left font-medium py-1 pl-3">Note</th>
@@ -549,10 +549,12 @@ export default function CasesOverTime({ ships }) {
         <div ref={newRef}>
           {newView === 'chart' ? <NewCasesChart months={months} width={newWidth} /> : <NewCasesTable months={months} />}
         </div>
+        {/* One string: a sentence that comes and goes beside fixed text would
+            stop updating on a page the browser has translated. */}
         <p className="text-xs text-gray-400 mt-2">
-          By the date each case was notified to the ILO.
-          {currentMonth && newView === 'chart' && ` The hollow dot is ${fmtMonth(currentMonth.year, currentMonth.month)} so far.`}
-          {undated > 0 && ` ${plural(undated, 'case')} with no notification month ${undated === 1 ? 'isn’t' : 'aren’t'} shown.`}
+          {'By the date each case was notified to the ILO.'
+            + (currentMonth && newView === 'chart' ? ` The hollow dot is ${fmtMonth(currentMonth.year, currentMonth.month)} so far.` : '')
+            + (undated > 0 ? ` ${plural(undated, 'case')} with no notification month ${undated === 1 ? 'isn’t' : 'aren’t'} shown.` : '')}
         </p>
       </ChartCard>
 

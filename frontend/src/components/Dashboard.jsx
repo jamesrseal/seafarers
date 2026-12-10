@@ -39,13 +39,15 @@ function StatCard({ label, value, sub }) {
   );
 }
 
-function BarChart({ data, color = '#60a5fa', icon }) {
+// noTranslate keeps the labels as the ILO wrote them on a page the browser has
+// translated: port names are names (Freeport, Port Said).
+function BarChart({ data, color = '#60a5fa', icon, noTranslate }) {
   const max = Math.max(...data.map(d => d.value), 1);
   return (
     <div className="space-y-1.5">
       {data.map(d => (
         <div key={d.name} className="flex items-center gap-2 text-xs">
-          <div className="w-36 flex items-center justify-end gap-1.5 text-gray-600 shrink-0" title={d.name}>
+          <div className="w-36 flex items-center justify-end gap-1.5 text-gray-600 shrink-0" title={d.name} translate={noTranslate ? 'no' : undefined}>
             <span className="truncate">{d.name}</span>
             {icon?.(d.name)}
           </div>
@@ -82,7 +84,7 @@ function StatusBreakdown({ ships }) {
             <div className="flex-1 h-4 bg-gray-100 rounded overflow-hidden">
               <div className="h-full rounded" style={{ width: `${pct}%`, backgroundColor: fill }} />
             </div>
-            <div className="w-20 text-gray-500 shrink-0">{counts[k]} ({pct}%)</div>
+            <div className="w-20 text-gray-500 shrink-0">{`${counts[k]} (${pct}%)`}</div>
           </div>
         );
       })}
@@ -106,7 +108,7 @@ function RecencyBreakdown({ ships }) {
               <div className="h-full rounded transition-all duration-300"
                 style={{ width: `${pct}%`, backgroundColor: '#9ca3af', opacity: fillOpacity }} />
             </div>
-            <div className="w-24 text-gray-500 shrink-0">{counts[i].toLocaleString()} ({pct}%)</div>
+            <div className="w-24 text-gray-500 shrink-0">{`${counts[i].toLocaleString()} (${pct}%)`}</div>
           </div>
         );
       })}
@@ -133,7 +135,7 @@ function RecentlyUpdated({ ships }) {
                 <span className={`px-1.5 py-0.5 rounded-full font-medium shrink-0 ${badge}`}>
                   {statusLabel(s.ship_status)}
                 </span>
-                <span className="text-gray-800 truncate" title={s.ship_name}>{s.ship_name}</span>
+                <span className="text-gray-800 truncate" title={s.ship_name} translate="no">{s.ship_name}</span>
               </div>
             );
           })}
@@ -249,7 +251,7 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <Section title="Ports by ships abandoned"
             description="The ports where the most ships have been abandoned.">
-            <BarChart data={topPorts} color="#60a5fa" />
+            <BarChart data={topPorts} color="#60a5fa" noTranslate />
           </Section>
           <Section title="Countries by ships abandoned"
             description="The countries where the most ships have been abandoned, adding up each country's ports.">

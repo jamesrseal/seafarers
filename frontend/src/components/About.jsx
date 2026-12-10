@@ -111,8 +111,8 @@ export default function About() {
             <Link href="https://www.ilo.org/sites/default/files/wcmsp5/groups/public/@ed_dialogue/@sector/documents/genericdocument/wcms_531324.pdf">
               ILO's form
             </Link>{' '} and addresses it to{' '}
-            <span className="font-medium text-gray-700">sector@ilo.org</span> and{' '}
-            <span className="font-medium text-gray-700">abandoned@ilo.org</span>.
+            <span className="font-medium text-gray-700" translate="no">sector@ilo.org</span> and{' '}
+            <span className="font-medium text-gray-700" translate="no">abandoned@ilo.org</span>.
           </p>
         </Section>
 
@@ -152,6 +152,11 @@ export default function About() {
             <Link href="https://github.com/jamesrseal/seafarers">GitHub</Link>. New cases and
             status changes are published as an{' '}
             <Link href="/feed.xml">Atom feed</Link>, if you'd rather follow along from a reader.
+          </p>
+          <p>
+            The site is written in English, and your browser's own Translate can show it in your
+            language. Ship and port names stay as the ILO records them, and the email the Report view
+            drafts keeps the headings of the ILO's English form.
           </p>
         </Section>
       </div>

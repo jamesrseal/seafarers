@@ -67,7 +67,7 @@ function ShareButton({ ship }) {
       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M8.7 10.7a3 3 0 100 2.6m0-2.6l6.6-3.9m-6.6 6.5l6.6 3.9m0 0a3 3 0 105.2 1.8 3 3 0 00-5.2-1.8zm0-10.4a3 3 0 105.2-1.8 3 3 0 00-5.2 1.8z" />
       </svg>
-      {copied ? 'Link copied!' : 'Share'}
+      <span>{copied ? 'Link copied!' : 'Share'}</span>
     </button>
   );
 }
@@ -86,7 +86,7 @@ export default function ShipDetail({ ship, onClose }) {
         <div className="p-5 border-b border-gray-200">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center flex-wrap gap-2">
-              <h2 className="text-xl font-semibold text-gray-900">{ship.ship_name}</h2>
+              <h2 className="text-xl font-semibold text-gray-900" translate="no">{ship.ship_name}</h2>
               <span className={`text-xs px-2 py-0.5 rounded-full font-medium cursor-help ${badge}`} title={definition}>
                 {statusLabel(ship.ship_status)}
               </span>
@@ -112,8 +112,8 @@ export default function ShipDetail({ ship, onClose }) {
         </div>
 
         <dl className="p-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-          <Field label="Abandonment ID" value={ship.abandonment_id} />
-          <Field label="IMO Number" value={ship.imo_number} />
+          <Field label="Abandonment ID" value={ship.abandonment_id} noTranslate />
+          <Field label="IMO Number" value={ship.imo_number} noTranslate />
           <Field label="Flag" value={ship.flag ? (
             <span className="flex items-center gap-2">
               <FlagIcon flag={ship.flag} height={15} />
@@ -121,12 +121,12 @@ export default function ShipDetail({ ship, onClose }) {
             </span>
           ) : null} />
           <Field label="Fishing Vessel" value={ship.fishing_vessel ? 'Yes' : 'No'} />
-          <Field label="Port of Abandonment" value={ship.port_of_abandonment} full />
+          <Field label="Port of Abandonment" value={ship.port_of_abandonment} full noTranslate />
           <Field label="Abandonment Date" value={formatIloDate(ship.abandonment_date)} />
           <Field label="Notification Date" value={formatIloDate(ship.notification_date)} />
           <Field label="Last Activity" value={ship.last_activity_date ?? '—'} />
           <Field label="Seafarers" value={ship.num_seafarers} />
-          <Field label="Reporting Org." value={ship.reporting_member} full />
+          <Field label="Reporting Org." value={ship.reporting_member} full noTranslate />
           {ship.circumstances && (
             <div className="col-span-2">
               <dt className="text-gray-500 text-xs uppercase tracking-wide mb-2">Circumstances</dt>
@@ -167,11 +167,13 @@ export default function ShipDetail({ ship, onClose }) {
   );
 }
 
-function Field({ label, value, full }) {
+// noTranslate: names and numbers a browser translating the page should leave
+// as the ILO wrote them (ports such as Freeport, reporting organisations).
+function Field({ label, value, full, noTranslate }) {
   return (
     <div className={full ? 'col-span-2' : ''}>
       <dt className="text-gray-500 text-xs uppercase tracking-wide">{label}</dt>
-      <dd className="mt-0.5 text-gray-800">{value ?? '—'}</dd>
+      <dd className="mt-0.5 text-gray-800" translate={noTranslate ? 'no' : undefined}>{value ?? '—'}</dd>
     </div>
   );
 }
